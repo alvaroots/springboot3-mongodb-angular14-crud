@@ -10,7 +10,8 @@ jobs:
         uses: actions/checkout@v4
       - name: ejecutando test
         run: |
-          docker run --rm -v "${{ github.workspace }}/backend/crud-application:/app" \
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "${{ github.workspace }}/backend/crud-application:/app" \
             -w /app maven:3.9-eclipse-temurin-17 mvn test
 
   build:
