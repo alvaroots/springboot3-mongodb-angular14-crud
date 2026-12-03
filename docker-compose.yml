@@ -1,0 +1,48 @@
+services:
+  frontend:
+    container_name: frontend
+    build: ./frontend/crud-application/
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    networks:
+      - network1111
+
+  backend:
+    container_name: backend
+    build: ./backend/crud-application/
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      MONGODB_DATABASE: ${MONGO_DATABASE}
+      MONGODB_USERNAME: ${MONGO_USERNAME}
+      MONGODB_PASSWORD: ${MONGO_PASSWORD}
+    depends_on:
+      - mongodb
+    networks:
+      - network1111
+
+  mongodb:
+    image: mongo:6.0.5
+    container_name: mongodb
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE}
+    networks:
+      - network1111
+    volumes:
+      - mongodb_data:/data/db
+
+networks:
+  network1111:
+    driver: bridge
+
+volumes:
+  mongodb_data:
