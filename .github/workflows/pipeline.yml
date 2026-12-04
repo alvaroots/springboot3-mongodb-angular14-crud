@@ -8,7 +8,7 @@ jobs:
     steps:
       - name: copiar codigo
         uses: actions/checkout@v4
-      - name: ejecutando los test
+      - name: ejecutando test
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
             -v "${{ github.workspace }}/backend/crud-application:/app" \
