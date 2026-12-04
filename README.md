@@ -25,7 +25,7 @@ We will build a full-stack web application that is a basic User Management Appli
 
 Step 1: Install Mongo DB - https://www.mongodb.com/docs/manual/installation/
 
-Step 2: Download or clone the source code from GitHub to a local machine
+Step 2: Download or clone the source code from GitHub to a local machine.
 
 # Backend
 
