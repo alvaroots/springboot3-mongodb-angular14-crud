@@ -1,64 +1,45 @@
 services:
-  frontend:
-    container_name: frontend
-    build: ./frontend/crud-application/
+  db:
+    container_name: db
     restart: unless-stopped
-    ports:
-      - "4200:80"
-    depends_on:
-      backend:
-        condition: service_healthy
+    image: mongo:7
+    volumes:
+      - db_data:/data/db
     networks:
-      - network1111
+      - network11
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
   backend:
     container_name: backend
-    build: ./backend/crud-application/
-    restart: unless-stopped
+    build: ./backend/crud-application
+    environment:
+      SPRING_DATA_MONGODB_HOST: db
+      SPRING_DATA_MONGODB_PORT: 27017
+      SPRING_DATA_MONGODB_DATABASE: ${DB_NAME}
     ports:
       - "8080:8080"
-    environment:
-      MONGODB_DATABASE: ${MONGO_DATABASE}
-      MONGODB_USERNAME: ${MONGO_USERNAME}
-      MONGODB_PASSWORD: ${MONGO_PASSWORD}
+    networks:
+      - network11
     depends_on:
-      mongodb:
+      db:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || curl -fsS http://localhost:8080/api/tutorials || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 25s
-    networks:
-      - network1111
 
-  mongodb:
-    image: mongo:6.0.5
-    container_name: mongodb
-    restart: unless-stopped
-    env_file:
-      - .env
+  frontend:
+    build: ./frontend/crud-application
     ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
-      MONGO_INITDB_DATABASE: ${MONGO_DATABASE}
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
+      - "4200:4200"
+    depends_on:
+      - backend
     networks:
-      - network1111
-    volumes:
-      - mongodb_data:/data/db
-
-networks:
-  network1111:
-    driver: bridge
+      - network11
 
 volumes:
-  mongodb_data:
+  db_data:
+
+networks:
+  network11:
